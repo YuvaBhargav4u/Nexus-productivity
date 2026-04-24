@@ -3,8 +3,8 @@ import { api } from "@/lib/api";
 import { Plus, CheckCircle, Circle, Trash2, Calendar } from "lucide-react";
 
 export default function Habits() {
-  const [templates, setTemplates] = useState([]);
-  const [logs, setLogs] = useState([]);
+  const [templates, setTemplates] = useState<any[]>([]);
+  const [logs, setLogs] = useState<any[]>([]);
   const [newHabit, setNewHabit] = useState("");
 
   async function fetchData() {

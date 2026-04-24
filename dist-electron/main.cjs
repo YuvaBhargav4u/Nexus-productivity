@@ -35,6 +35,7 @@ var __toCommonJS = (mod) => __hasOwnProp.call(mod, "module.exports") ? mod["modu
 let electron = require("electron");
 let path = require("path");
 path = __toESM(path);
+let worker_threads = require("worker_threads");
 //#region node_modules/ms/index.js
 var require_ms = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	/**
@@ -12976,9 +12977,9 @@ var require_mime_types = /* @__PURE__ */ __commonJSMin(((exports) => {
 	* @param {string} path
 	* @return {false|string}
 	*/
-	function lookup(path$18) {
-		if (!path$18 || typeof path$18 !== "string") return false;
-		var extension = extname("x." + path$18).toLowerCase().slice(1);
+	function lookup(path$19) {
+		if (!path$19 || typeof path$19 !== "string") return false;
+		var extension = extname("x." + path$19).toLowerCase().slice(1);
 		if (!extension) return false;
 		return exports.types[extension] || false;
 	}
@@ -16262,17 +16263,17 @@ var require_view = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @private
 	*/
 	var debug = require_src()("express:view");
-	var path$5 = require("node:path");
+	var path$6 = require("node:path");
 	var fs$2 = require("node:fs");
 	/**
 	* Module variables.
 	* @private
 	*/
-	var dirname = path$5.dirname;
-	var basename = path$5.basename;
-	var extname = path$5.extname;
-	var join = path$5.join;
-	var resolve = path$5.resolve;
+	var dirname = path$6.dirname;
+	var basename = path$6.basename;
+	var extname = path$6.extname;
+	var join = path$6.join;
+	var resolve = path$6.resolve;
 	/**
 	* Module exports.
 	* @public
@@ -21367,7 +21368,7 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var ms = require_ms();
 	var onFinished = require_on_finished();
 	var parseRange = require_range_parser();
-	var path$4 = require("path");
+	var path$5 = require("path");
 	var statuses = require_statuses();
 	var Stream = require("stream");
 	var util = require("util");
@@ -21375,11 +21376,11 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* Path function references.
 	* @private
 	*/
-	var extname = path$4.extname;
-	var join = path$4.join;
-	var normalize = path$4.normalize;
-	var resolve = path$4.resolve;
-	var sep = path$4.sep;
+	var extname = path$5.extname;
+	var join = path$5.join;
+	var normalize = path$5.normalize;
+	var resolve = path$5.resolve;
+	var sep = path$5.sep;
 	/**
 	* Regular expression for identifying a bytes Range header.
 	* @private
@@ -21409,8 +21410,8 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @return {SendStream}
 	* @public
 	*/
-	function send(req, path$7, options) {
-		return new SendStream(req, path$7, options);
+	function send(req, path$8, options) {
+		return new SendStream(req, path$8, options);
 	}
 	/**
 	* Initialize a `SendStream` with the given `path`.
@@ -21420,11 +21421,11 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {object} [options]
 	* @private
 	*/
-	function SendStream(req, path$8, options) {
+	function SendStream(req, path$9, options) {
 		Stream.call(this);
 		var opts = options || {};
 		this.options = opts;
-		this.path = path$8;
+		this.path = path$9;
 		this.req = req;
 		this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
 		this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -21602,10 +21603,10 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {string} path
 	* @private
 	*/
-	SendStream.prototype.redirect = function redirect(path$9) {
+	SendStream.prototype.redirect = function redirect(path$10) {
 		var res = this.res;
 		if (hasListeners(this, "directory")) {
-			this.emit("directory", res, path$9);
+			this.emit("directory", res, path$10);
 			return;
 		}
 		if (this.hasTrailingSlash()) {
@@ -21632,36 +21633,36 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	SendStream.prototype.pipe = function pipe(res) {
 		var root = this._root;
 		this.res = res;
-		var path$10 = decode(this.path);
-		if (path$10 === -1) {
+		var path$11 = decode(this.path);
+		if (path$11 === -1) {
 			this.error(400);
 			return res;
 		}
-		if (~path$10.indexOf("\0")) {
+		if (~path$11.indexOf("\0")) {
 			this.error(400);
 			return res;
 		}
 		var parts;
 		if (root !== null) {
-			if (path$10) path$10 = normalize("." + sep + path$10);
-			if (UP_PATH_REGEXP.test(path$10)) {
-				debug("malicious path \"%s\"", path$10);
+			if (path$11) path$11 = normalize("." + sep + path$11);
+			if (UP_PATH_REGEXP.test(path$11)) {
+				debug("malicious path \"%s\"", path$11);
 				this.error(403);
 				return res;
 			}
-			parts = path$10.split(sep);
-			path$10 = normalize(join(root, path$10));
+			parts = path$11.split(sep);
+			path$11 = normalize(join(root, path$11));
 		} else {
-			if (UP_PATH_REGEXP.test(path$10)) {
-				debug("malicious path \"%s\"", path$10);
+			if (UP_PATH_REGEXP.test(path$11)) {
+				debug("malicious path \"%s\"", path$11);
 				this.error(403);
 				return res;
 			}
-			parts = normalize(path$10).split(sep);
-			path$10 = resolve(path$10);
+			parts = normalize(path$11).split(sep);
+			path$11 = resolve(path$11);
 		}
 		if (containsDotFile(parts)) {
-			debug("%s dotfile \"%s\"", this._dotfiles, path$10);
+			debug("%s dotfile \"%s\"", this._dotfiles, path$11);
 			switch (this._dotfiles) {
 				case "allow": break;
 				case "deny":
@@ -21673,10 +21674,10 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			}
 		}
 		if (this._index.length && this.hasTrailingSlash()) {
-			this.sendIndex(path$10);
+			this.sendIndex(path$11);
 			return res;
 		}
-		this.sendFile(path$10);
+		this.sendFile(path$11);
 		return res;
 	};
 	/**
@@ -21685,7 +21686,7 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {String} path
 	* @api public
 	*/
-	SendStream.prototype.send = function send(path$11, stat) {
+	SendStream.prototype.send = function send(path$12, stat) {
 		var len = stat.size;
 		var options = this.options;
 		var opts = {};
@@ -21697,9 +21698,9 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			this.headersAlreadySent();
 			return;
 		}
-		debug("pipe \"%s\"", path$11);
-		this.setHeader(path$11, stat);
-		this.type(path$11);
+		debug("pipe \"%s\"", path$12);
+		this.setHeader(path$12, stat);
+		this.type(path$12);
 		if (this.isConditionalGET()) {
 			if (this.isPreconditionFailure()) {
 				this.error(412);
@@ -21742,7 +21743,7 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			res.end();
 			return;
 		}
-		this.stream(path$11, opts);
+		this.stream(path$12, opts);
 	};
 	/**
 	* Transfer file for `path`.
@@ -21750,22 +21751,22 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {String} path
 	* @api private
 	*/
-	SendStream.prototype.sendFile = function sendFile(path$12) {
+	SendStream.prototype.sendFile = function sendFile(path$13) {
 		var i = 0;
 		var self = this;
-		debug("stat \"%s\"", path$12);
-		fs$1.stat(path$12, function onstat(err, stat) {
-			var pathEndsWithSep = path$12[path$12.length - 1] === sep;
-			if (err && err.code === "ENOENT" && !extname(path$12) && !pathEndsWithSep) return next(err);
+		debug("stat \"%s\"", path$13);
+		fs$1.stat(path$13, function onstat(err, stat) {
+			var pathEndsWithSep = path$13[path$13.length - 1] === sep;
+			if (err && err.code === "ENOENT" && !extname(path$13) && !pathEndsWithSep) return next(err);
 			if (err) return self.onStatError(err);
-			if (stat.isDirectory()) return self.redirect(path$12);
+			if (stat.isDirectory()) return self.redirect(path$13);
 			if (pathEndsWithSep) return self.error(404);
-			self.emit("file", path$12, stat);
-			self.send(path$12, stat);
+			self.emit("file", path$13, stat);
+			self.send(path$13, stat);
 		});
 		function next(err) {
 			if (self._extensions.length <= i) return err ? self.onStatError(err) : self.error(404);
-			var p = path$12 + "." + self._extensions[i++];
+			var p = path$13 + "." + self._extensions[i++];
 			debug("stat \"%s\"", p);
 			fs$1.stat(p, function(err, stat) {
 				if (err) return next(err);
@@ -21781,7 +21782,7 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {String} path
 	* @api private
 	*/
-	SendStream.prototype.sendIndex = function sendIndex(path$13) {
+	SendStream.prototype.sendIndex = function sendIndex(path$14) {
 		var i = -1;
 		var self = this;
 		function next(err) {
@@ -21789,7 +21790,7 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 				if (err) return self.onStatError(err);
 				return self.error(404);
 			}
-			var p = join(path$13, self._index[i]);
+			var p = join(path$14, self._index[i]);
 			debug("stat \"%s\"", p);
 			fs$1.stat(p, function(err, stat) {
 				if (err) return next(err);
@@ -21807,10 +21808,10 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {Object} options
 	* @api private
 	*/
-	SendStream.prototype.stream = function stream(path$14, options) {
+	SendStream.prototype.stream = function stream(path$15, options) {
 		var self = this;
 		var res = this.res;
-		var stream = fs$1.createReadStream(path$14, options);
+		var stream = fs$1.createReadStream(path$15, options);
 		this.emit("stream", stream);
 		stream.pipe(res);
 		function cleanup() {
@@ -21832,10 +21833,10 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {String} path
 	* @api private
 	*/
-	SendStream.prototype.type = function type(path$15) {
+	SendStream.prototype.type = function type(path$16) {
 		var res = this.res;
 		if (res.getHeader("Content-Type")) return;
-		var ext = extname(path$15);
+		var ext = extname(path$16);
 		var type = mime.contentType(ext) || "application/octet-stream";
 		debug("content-type %s", type);
 		res.setHeader("Content-Type", type);
@@ -21848,9 +21849,9 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {Object} stat
 	* @api private
 	*/
-	SendStream.prototype.setHeader = function setHeader(path$16, stat) {
+	SendStream.prototype.setHeader = function setHeader(path$17, stat) {
 		var res = this.res;
-		this.emit("headers", res, path$16, stat);
+		this.emit("headers", res, path$17, stat);
 		if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
 			debug("accept ranges");
 			res.setHeader("Accept-Ranges", "bytes");
@@ -21943,9 +21944,9 @@ var require_send = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {String} path
 	* @api private
 	*/
-	function decode(path$17) {
+	function decode(path$18) {
 		try {
-			return decodeURIComponent(path$17);
+			return decodeURIComponent(path$18);
 		} catch (err) {
 			return -1;
 		}
@@ -22136,7 +22137,7 @@ var require_response = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var http = require("node:http");
 	var onFinished = require_on_finished();
 	var mime = require_mime_types();
-	var path$3 = require("node:path");
+	var path$4 = require("node:path");
 	var pathIsAbsolute = require("node:path").isAbsolute;
 	var statuses = require_statuses();
 	var sign = require_cookie_signature().sign;
@@ -22145,8 +22146,8 @@ var require_response = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var setCharset = require_utils().setCharset;
 	var cookie = require_cookie();
 	var send = require_send();
-	var extname = path$3.extname;
-	var resolve = path$3.resolve;
+	var extname = path$4.extname;
+	var resolve = path$4.resolve;
 	var vary = require_vary();
 	var { Buffer: Buffer$1 } = require("node:buffer");
 	/**
@@ -22919,9 +22920,9 @@ var require_serve_static = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			}
 			var forwardError = !fallthrough;
 			var originalUrl = parseUrl.original(req);
-			var path$6 = parseUrl(req).pathname;
-			if (path$6 === "/" && originalUrl.pathname.substr(-1) !== "/") path$6 = "";
-			var stream = send(req, path$6, opts);
+			var path$7 = parseUrl(req).pathname;
+			if (path$7 === "/" && originalUrl.pathname.substr(-1) !== "/") path$7 = "";
+			var stream = send(req, path$7, opts);
 			stream.on("directory", onDirectory);
 			if (setHeaders) stream.on("headers", setHeaders);
 			if (fallthrough) stream.on("file", function onFile() {
@@ -30329,7 +30330,7 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 		JsonNull: objectEnumValues.classes.JsonNull,
 		AnyNull: objectEnumValues.classes.AnyNull
 	};
-	var path$2 = require("path");
+	var path$3 = require("path");
 	/**
 	* Enums
 	*/
@@ -30459,12 +30460,12 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	var fs = require("fs");
 	config.dirname = __dirname;
-	if (!fs.existsSync(path$2.join(__dirname, "schema.prisma"))) {
+	if (!fs.existsSync(path$3.join(__dirname, "schema.prisma"))) {
 		const alternativePaths = ["node_modules/.prisma/client", ".prisma/client"];
 		const alternativePath = alternativePaths.find((altPath) => {
-			return fs.existsSync(path$2.join(process.cwd(), altPath, "schema.prisma"));
+			return fs.existsSync(path$3.join(process.cwd(), altPath, "schema.prisma"));
 		}) ?? alternativePaths[0];
-		config.dirname = path$2.join(process.cwd(), alternativePath);
+		config.dirname = path$3.join(process.cwd(), alternativePath);
 		config.isBundled = true;
 	}
 	config.runtimeDataModel = JSON.parse("{\"models\":{\"Account\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"balance\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"DateTime\",\"default\":{\"name\":\"now\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Transaction\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"amount\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"description\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"accountId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Category\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Budget\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"categoryId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"amount\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Investment\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"quantity\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"price\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Task\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"status\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"priority\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"String\",\"default\":\"MEDIUM\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"HabitTemplate\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"HabitLog\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"habitId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"done\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Boolean\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Note\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"content\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"AppSettings\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"theme\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"FeatureUsageLog\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"featureId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"invokedAt\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false}},\"enums\":{},\"types\":{}}");
@@ -30472,15 +30473,15 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 	config.engineWasm = void 0;
 	var { warnEnvConflicts } = require_library();
 	warnEnvConflicts({
-		rootEnvPath: config.relativeEnvPaths.rootEnvPath && path$2.resolve(config.dirname, config.relativeEnvPaths.rootEnvPath),
-		schemaEnvPath: config.relativeEnvPaths.schemaEnvPath && path$2.resolve(config.dirname, config.relativeEnvPaths.schemaEnvPath)
+		rootEnvPath: config.relativeEnvPaths.rootEnvPath && path$3.resolve(config.dirname, config.relativeEnvPaths.rootEnvPath),
+		schemaEnvPath: config.relativeEnvPaths.schemaEnvPath && path$3.resolve(config.dirname, config.relativeEnvPaths.schemaEnvPath)
 	});
 	exports.PrismaClient = getPrismaClient(config);
 	Object.assign(exports, Prisma);
-	path$2.join(__dirname, "query_engine-windows.dll.node");
-	path$2.join(process.cwd(), "node_modules/.prisma/client/query_engine-windows.dll.node");
-	path$2.join(__dirname, "schema.prisma");
-	path$2.join(process.cwd(), "node_modules/.prisma/client/schema.prisma");
+	path$3.join(__dirname, "query_engine-windows.dll.node");
+	path$3.join(process.cwd(), "node_modules/.prisma/client/query_engine-windows.dll.node");
+	path$3.join(__dirname, "schema.prisma");
+	path$3.join(process.cwd(), "node_modules/.prisma/client/schema.prisma");
 }));
 //#endregion
 //#region node_modules/.prisma/client/default.js
@@ -30779,6 +30780,1279 @@ function startWorker() {
 	runDailyTasks();
 }
 //#endregion
+//#region node_modules/node-cron/dist/esm/create-id.js
+var require_create_id = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.createID = createID;
+	var node_crypto_1 = __importDefault(require("node:crypto"));
+	function createID(prefix = "", length = 16) {
+		const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+		const values = node_crypto_1.default.randomBytes(length);
+		const id = Array.from(values, (v) => charset[v % 62]).join("");
+		return prefix ? `${prefix}-${id}` : id;
+	}
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/logger.js
+var require_logger = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	var levelColors = {
+		INFO: "\x1B[36m",
+		WARN: "\x1B[33m",
+		ERROR: "\x1B[31m",
+		DEBUG: "\x1B[35m"
+	};
+	var GREEN = "\x1B[32m";
+	var RESET = "\x1B[0m";
+	function log(level, message, extra) {
+		const timestamp = (/* @__PURE__ */ new Date()).toISOString();
+		const color = levelColors[level] ?? "";
+		const output = `${`[${timestamp}] [PID: ${process.pid}] ${GREEN}[NODE-CRON]${GREEN} ${color}[${level}]${RESET}`} ${message}`;
+		switch (level) {
+			case "ERROR":
+				console.error(output, extra ?? "");
+				break;
+			case "DEBUG":
+				console.debug(output, extra ?? "");
+				break;
+			case "WARN":
+				console.warn(output);
+				break;
+			default:
+				console.info(output);
+				break;
+		}
+	}
+	exports.default = {
+		info(message) {
+			log("INFO", message);
+		},
+		warn(message) {
+			log("WARN", message);
+		},
+		error(message, err) {
+			if (message instanceof Error) log("ERROR", message.message, message);
+			else log("ERROR", message, err);
+		},
+		debug(message, err) {
+			if (message instanceof Error) log("DEBUG", message.message, message);
+			else log("DEBUG", message, err);
+		}
+	};
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/promise/tracked-promise.js
+var require_tracked_promise = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.TrackedPromise = void 0;
+	var TrackedPromise = class {
+		promise;
+		error;
+		state;
+		value;
+		constructor(executor) {
+			this.state = "pending";
+			this.promise = new Promise((resolve, reject) => {
+				executor((value) => {
+					this.state = "fulfilled";
+					this.value = value;
+					resolve(value);
+				}, (error) => {
+					this.state = "rejected";
+					this.error = error;
+					reject(error);
+				});
+			});
+		}
+		getPromise() {
+			return this.promise;
+		}
+		getState() {
+			return this.state;
+		}
+		isPending() {
+			return this.state === "pending";
+		}
+		isFulfilled() {
+			return this.state === "fulfilled";
+		}
+		isRejected() {
+			return this.state === "rejected";
+		}
+		getValue() {
+			return this.value;
+		}
+		getError() {
+			return this.error;
+		}
+		then(onfulfilled, onrejected) {
+			return this.promise.then(onfulfilled, onrejected);
+		}
+		catch(onrejected) {
+			return this.promise.catch(onrejected);
+		}
+		finally(onfinally) {
+			return this.promise.finally(onfinally);
+		}
+	};
+	exports.TrackedPromise = TrackedPromise;
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/scheduler/runner.js
+var require_runner = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.Runner = void 0;
+	var create_id_1 = require_create_id();
+	var logger_1 = __importDefault(require_logger());
+	var tracked_promise_1 = require_tracked_promise();
+	function emptyOnFn() {}
+	function emptyHookFn() {
+		return true;
+	}
+	function defaultOnError(date, error) {
+		logger_1.default.error("Task failed with error!", error);
+	}
+	var Runner = class {
+		timeMatcher;
+		onMatch;
+		noOverlap;
+		maxExecutions;
+		maxRandomDelay;
+		runCount;
+		running;
+		heartBeatTimeout;
+		onMissedExecution;
+		onOverlap;
+		onError;
+		beforeRun;
+		onFinished;
+		onMaxExecutions;
+		constructor(timeMatcher, onMatch, options) {
+			this.timeMatcher = timeMatcher;
+			this.onMatch = onMatch;
+			this.noOverlap = options == void 0 || options.noOverlap === void 0 ? false : options.noOverlap;
+			this.maxExecutions = options?.maxExecutions;
+			this.maxRandomDelay = options?.maxRandomDelay || 0;
+			this.onMissedExecution = options?.onMissedExecution || emptyOnFn;
+			this.onOverlap = options?.onOverlap || emptyOnFn;
+			this.onError = options?.onError || defaultOnError;
+			this.onFinished = options?.onFinished || emptyHookFn;
+			this.beforeRun = options?.beforeRun || emptyHookFn;
+			this.onMaxExecutions = options?.onMaxExecutions || emptyOnFn;
+			this.runCount = 0;
+			this.running = false;
+		}
+		start() {
+			this.running = true;
+			let lastExecution;
+			let expectedNextExecution;
+			const scheduleNextHeartBeat = (currentDate) => {
+				if (this.running) {
+					clearTimeout(this.heartBeatTimeout);
+					this.heartBeatTimeout = setTimeout(heartBeat, getDelay(this.timeMatcher, currentDate));
+				}
+			};
+			const runTask = (date) => {
+				return new Promise(async (resolve) => {
+					const execution = {
+						id: (0, create_id_1.createID)("exec"),
+						reason: "scheduled"
+					};
+					const shouldExecute = await this.beforeRun(date, execution);
+					const randomDelay = Math.floor(Math.random() * this.maxRandomDelay);
+					if (shouldExecute) setTimeout(async () => {
+						try {
+							this.runCount++;
+							execution.startedAt = /* @__PURE__ */ new Date();
+							const result = await this.onMatch(date, execution);
+							execution.finishedAt = /* @__PURE__ */ new Date();
+							execution.result = result;
+							this.onFinished(date, execution);
+							if (this.maxExecutions && this.runCount >= this.maxExecutions) {
+								this.onMaxExecutions(date);
+								this.stop();
+							}
+						} catch (error) {
+							execution.finishedAt = /* @__PURE__ */ new Date();
+							execution.error = error;
+							this.onError(date, error, execution);
+						}
+						resolve(true);
+					}, randomDelay);
+				});
+			};
+			const checkAndRun = (date) => {
+				return new tracked_promise_1.TrackedPromise(async (resolve, reject) => {
+					try {
+						if (this.timeMatcher.match(date)) await runTask(date);
+						resolve(true);
+					} catch (err) {
+						reject(err);
+					}
+				});
+			};
+			const heartBeat = async () => {
+				const currentDate = nowWithoutMs();
+				if (expectedNextExecution && expectedNextExecution.getTime() < currentDate.getTime()) while (expectedNextExecution.getTime() < currentDate.getTime()) {
+					logger_1.default.warn(`missed execution at ${expectedNextExecution}! Possible blocking IO or high CPU user at the same process used by node-cron.`);
+					expectedNextExecution = this.timeMatcher.getNextMatch(expectedNextExecution);
+					runAsync(this.onMissedExecution, expectedNextExecution, defaultOnError);
+				}
+				if (lastExecution && lastExecution.getState() === "pending") {
+					runAsync(this.onOverlap, currentDate, defaultOnError);
+					if (this.noOverlap) {
+						logger_1.default.warn("task still running, new execution blocked by overlap prevention!");
+						expectedNextExecution = this.timeMatcher.getNextMatch(currentDate);
+						scheduleNextHeartBeat(currentDate);
+						return;
+					}
+				}
+				lastExecution = checkAndRun(currentDate);
+				expectedNextExecution = this.timeMatcher.getNextMatch(currentDate);
+				scheduleNextHeartBeat(currentDate);
+			};
+			this.heartBeatTimeout = setTimeout(() => {
+				heartBeat();
+			}, getDelay(this.timeMatcher, nowWithoutMs()));
+		}
+		nextRun() {
+			return this.timeMatcher.getNextMatch(/* @__PURE__ */ new Date());
+		}
+		stop() {
+			this.running = false;
+			if (this.heartBeatTimeout) {
+				clearTimeout(this.heartBeatTimeout);
+				this.heartBeatTimeout = void 0;
+			}
+		}
+		isStarted() {
+			return !!this.heartBeatTimeout && this.running;
+		}
+		isStopped() {
+			return !this.isStarted();
+		}
+		async execute() {
+			const date = /* @__PURE__ */ new Date();
+			const execution = {
+				id: (0, create_id_1.createID)("exec"),
+				reason: "invoked"
+			};
+			try {
+				if (await this.beforeRun(date, execution)) {
+					this.runCount++;
+					execution.startedAt = /* @__PURE__ */ new Date();
+					const result = await this.onMatch(date, execution);
+					execution.finishedAt = /* @__PURE__ */ new Date();
+					execution.result = result;
+					this.onFinished(date, execution);
+				}
+			} catch (error) {
+				execution.finishedAt = /* @__PURE__ */ new Date();
+				execution.error = error;
+				this.onError(date, error, execution);
+			}
+		}
+	};
+	exports.Runner = Runner;
+	async function runAsync(fn, date, onError) {
+		try {
+			await fn(date);
+		} catch (error) {
+			onError(date, error);
+		}
+	}
+	function getDelay(timeMatcher, currentDate) {
+		const maxDelay = 864e5;
+		const nextRun = timeMatcher.getNextMatch(currentDate);
+		const now = /* @__PURE__ */ new Date();
+		const delay = nextRun.getTime() - now.getTime();
+		if (delay > maxDelay) return maxDelay;
+		return Math.max(0, delay);
+	}
+	function nowWithoutMs() {
+		const date = /* @__PURE__ */ new Date();
+		date.setMilliseconds(0);
+		return date;
+	}
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/pattern/convertion/month-names-conversion.js
+var require_month_names_conversion = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.default = (() => {
+		const months = [
+			"january",
+			"february",
+			"march",
+			"april",
+			"may",
+			"june",
+			"july",
+			"august",
+			"september",
+			"october",
+			"november",
+			"december"
+		];
+		const shortMonths = [
+			"jan",
+			"feb",
+			"mar",
+			"apr",
+			"may",
+			"jun",
+			"jul",
+			"aug",
+			"sep",
+			"oct",
+			"nov",
+			"dec"
+		];
+		function convertMonthName(expression, items) {
+			for (let i = 0; i < items.length; i++) expression = expression.replace(new RegExp(items[i], "gi"), i + 1);
+			return expression;
+		}
+		function interprete(monthExpression) {
+			monthExpression = convertMonthName(monthExpression, months);
+			monthExpression = convertMonthName(monthExpression, shortMonths);
+			return monthExpression;
+		}
+		return interprete;
+	})();
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/pattern/convertion/week-day-names-conversion.js
+var require_week_day_names_conversion = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.default = (() => {
+		const weekDays = [
+			"sunday",
+			"monday",
+			"tuesday",
+			"wednesday",
+			"thursday",
+			"friday",
+			"saturday"
+		];
+		const shortWeekDays = [
+			"sun",
+			"mon",
+			"tue",
+			"wed",
+			"thu",
+			"fri",
+			"sat"
+		];
+		function convertWeekDayName(expression, items) {
+			for (let i = 0; i < items.length; i++) expression = expression.replace(new RegExp(items[i], "gi"), i);
+			return expression;
+		}
+		function convertWeekDays(expression) {
+			expression = expression.replace("7", "0");
+			expression = convertWeekDayName(expression, weekDays);
+			return convertWeekDayName(expression, shortWeekDays);
+		}
+		return convertWeekDays;
+	})();
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/pattern/convertion/asterisk-to-range-conversion.js
+var require_asterisk_to_range_conversion = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.default = (() => {
+		function convertAsterisk(expression, replecement) {
+			if (expression.indexOf("*") !== -1) return expression.replace("*", replecement);
+			return expression;
+		}
+		function convertAsterisksToRanges(expressions) {
+			expressions[0] = convertAsterisk(expressions[0], "0-59");
+			expressions[1] = convertAsterisk(expressions[1], "0-59");
+			expressions[2] = convertAsterisk(expressions[2], "0-23");
+			expressions[3] = convertAsterisk(expressions[3], "1-31");
+			expressions[4] = convertAsterisk(expressions[4], "1-12");
+			expressions[5] = convertAsterisk(expressions[5], "0-6");
+			return expressions;
+		}
+		return convertAsterisksToRanges;
+	})();
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/pattern/convertion/range-conversion.js
+var require_range_conversion = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.default = (() => {
+		function replaceWithRange(expression, text, init, end, stepTxt) {
+			const step = parseInt(stepTxt);
+			const numbers = [];
+			let last = parseInt(end);
+			let first = parseInt(init);
+			if (first > last) {
+				last = parseInt(init);
+				first = parseInt(end);
+			}
+			for (let i = first; i <= last; i += step) numbers.push(i);
+			return expression.replace(new RegExp(text, "i"), numbers.join());
+		}
+		function convertRange(expression) {
+			const rangeRegEx = /(\d+)-(\d+)(\/(\d+)|)/;
+			let match = rangeRegEx.exec(expression);
+			while (match !== null && match.length > 0) {
+				expression = replaceWithRange(expression, match[0], match[1], match[2], match[4] || "1");
+				match = rangeRegEx.exec(expression);
+			}
+			return expression;
+		}
+		function convertAllRanges(expressions) {
+			for (let i = 0; i < expressions.length; i++) expressions[i] = convertRange(expressions[i]);
+			return expressions;
+		}
+		return convertAllRanges;
+	})();
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/pattern/convertion/index.js
+var require_convertion = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	var month_names_conversion_1 = __importDefault(require_month_names_conversion());
+	var week_day_names_conversion_1 = __importDefault(require_week_day_names_conversion());
+	var asterisk_to_range_conversion_1 = __importDefault(require_asterisk_to_range_conversion());
+	var range_conversion_1 = __importDefault(require_range_conversion());
+	exports.default = (() => {
+		function appendSeccondExpression(expressions) {
+			if (expressions.length === 5) return ["0"].concat(expressions);
+			return expressions;
+		}
+		function removeSpaces(str) {
+			return str.replace(/\s{2,}/g, " ").trim();
+		}
+		function normalizeIntegers(expressions) {
+			for (let i = 0; i < expressions.length; i++) {
+				const numbers = expressions[i].split(",");
+				for (let j = 0; j < numbers.length; j++) numbers[j] = parseInt(numbers[j]);
+				expressions[i] = numbers;
+			}
+			return expressions;
+		}
+		function interprete(expression) {
+			let expressions = removeSpaces(`${expression}`).split(" ");
+			expressions = appendSeccondExpression(expressions);
+			expressions[4] = (0, month_names_conversion_1.default)(expressions[4]);
+			expressions[5] = (0, week_day_names_conversion_1.default)(expressions[5]);
+			expressions = (0, asterisk_to_range_conversion_1.default)(expressions);
+			expressions = (0, range_conversion_1.default)(expressions);
+			expressions = normalizeIntegers(expressions);
+			return expressions;
+		}
+		return interprete;
+	})();
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/time/localized-time.js
+var require_localized_time = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.LocalizedTime = void 0;
+	var LocalizedTime = class {
+		timestamp;
+		parts;
+		timezone;
+		constructor(date, timezone) {
+			this.timestamp = date.getTime();
+			this.timezone = timezone;
+			this.parts = buildDateParts(date, timezone);
+		}
+		toDate() {
+			return new Date(this.timestamp);
+		}
+		toISO() {
+			const gmt = this.parts.gmt.replace(/^GMT/, "");
+			const offset = gmt ? gmt : "Z";
+			const pad = (n) => String(n).padStart(2, "0");
+			return `${this.parts.year}-${pad(this.parts.month)}-${pad(this.parts.day)}T${pad(this.parts.hour)}:${pad(this.parts.minute)}:${pad(this.parts.second)}.${String(this.parts.milisecond).padStart(3, "0")}` + offset;
+		}
+		getParts() {
+			return this.parts;
+		}
+		set(field, value) {
+			this.parts[field] = value;
+			const newDate = new Date(this.toISO());
+			this.timestamp = newDate.getTime();
+			this.parts = buildDateParts(newDate, this.timezone);
+		}
+	};
+	exports.LocalizedTime = LocalizedTime;
+	function buildDateParts(date, timezone) {
+		const dftOptions = {
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+			weekday: "short",
+			hour12: false
+		};
+		if (timezone) dftOptions.timeZone = timezone;
+		const parts = new Intl.DateTimeFormat("en-US", dftOptions).formatToParts(date).filter((part) => {
+			return part.type !== "literal";
+		}).reduce((acc, part) => {
+			acc[part.type] = part.value;
+			return acc;
+		}, {});
+		return {
+			day: parseInt(parts.day),
+			month: parseInt(parts.month),
+			year: parseInt(parts.year),
+			hour: parts.hour === "24" ? 0 : parseInt(parts.hour),
+			minute: parseInt(parts.minute),
+			second: parseInt(parts.second),
+			milisecond: date.getMilliseconds(),
+			weekday: parts.weekday,
+			gmt: getTimezoneGMT(date, timezone)
+		};
+	}
+	function getTimezoneGMT(date, timezone) {
+		const utcDate = new Date(date.toLocaleString("en-US", { timeZone: "UTC" }));
+		const tzDate = new Date(date.toLocaleString("en-US", { timeZone: timezone }));
+		let offsetInMinutes = (utcDate.getTime() - tzDate.getTime()) / 6e4;
+		const sign = offsetInMinutes <= 0 ? "+" : "-";
+		offsetInMinutes = Math.abs(offsetInMinutes);
+		if (offsetInMinutes === 0) return "Z";
+		return `GMT${sign}${Math.floor(offsetInMinutes / 60).toString().padStart(2, "0")}:${Math.floor(offsetInMinutes % 60).toString().padStart(2, "0")}`;
+	}
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/time/matcher-walker.js
+var require_matcher_walker = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.MatcherWalker = void 0;
+	var convertion_1 = __importDefault(require_convertion());
+	var localized_time_1 = require_localized_time();
+	var time_matcher_1 = require_time_matcher();
+	var week_day_names_conversion_1 = __importDefault(require_week_day_names_conversion());
+	var MatcherWalker = class {
+		cronExpression;
+		baseDate;
+		pattern;
+		expressions;
+		timeMatcher;
+		timezone;
+		constructor(cronExpression, baseDate, timezone) {
+			this.cronExpression = cronExpression;
+			this.baseDate = baseDate;
+			this.timeMatcher = new time_matcher_1.TimeMatcher(cronExpression, timezone);
+			this.timezone = timezone;
+			this.expressions = (0, convertion_1.default)(cronExpression);
+		}
+		isMatching() {
+			return this.timeMatcher.match(this.baseDate);
+		}
+		matchNext() {
+			const findNextDateIgnoringWeekday = () => {
+				const baseDate = new Date(this.baseDate.getTime());
+				baseDate.setMilliseconds(0);
+				const localTime = new localized_time_1.LocalizedTime(baseDate, this.timezone);
+				const dateParts = localTime.getParts();
+				const date = new localized_time_1.LocalizedTime(localTime.toDate(), this.timezone);
+				const seconds = this.expressions[0];
+				const nextSecond = availableValue(seconds, dateParts.second);
+				if (nextSecond) {
+					date.set("second", nextSecond);
+					if (this.timeMatcher.match(date.toDate())) return date;
+				}
+				date.set("second", seconds[0]);
+				const minutes = this.expressions[1];
+				const nextMinute = availableValue(minutes, dateParts.minute);
+				if (nextMinute) {
+					date.set("minute", nextMinute);
+					if (this.timeMatcher.match(date.toDate())) return date;
+				}
+				date.set("minute", minutes[0]);
+				const hours = this.expressions[2];
+				const nextHour = availableValue(hours, dateParts.hour);
+				if (nextHour) {
+					date.set("hour", nextHour);
+					if (this.timeMatcher.match(date.toDate())) return date;
+				}
+				date.set("hour", hours[0]);
+				const days = this.expressions[3];
+				const nextDay = availableValue(days, dateParts.day);
+				if (nextDay) {
+					date.set("day", nextDay);
+					if (this.timeMatcher.match(date.toDate())) return date;
+				}
+				date.set("day", days[0]);
+				const months = this.expressions[4];
+				const nextMonth = availableValue(months, dateParts.month);
+				if (nextMonth) {
+					date.set("month", nextMonth);
+					if (this.timeMatcher.match(date.toDate())) return date;
+				}
+				date.set("year", date.getParts().year + 1);
+				date.set("month", months[0]);
+				return date;
+			};
+			const date = findNextDateIgnoringWeekday();
+			const weekdays = this.expressions[5];
+			let currentWeekday = parseInt((0, week_day_names_conversion_1.default)(date.getParts().weekday));
+			while (!(weekdays.indexOf(currentWeekday) > -1)) {
+				date.set("year", date.getParts().year + 1);
+				currentWeekday = parseInt((0, week_day_names_conversion_1.default)(date.getParts().weekday));
+			}
+			return date;
+		}
+	};
+	exports.MatcherWalker = MatcherWalker;
+	function availableValue(values, currentValue) {
+		const availableValues = values.sort((a, b) => a - b).filter((s) => s > currentValue);
+		if (availableValues.length > 0) return availableValues[0];
+		return false;
+	}
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/time/time-matcher.js
+var require_time_matcher = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.TimeMatcher = void 0;
+	var index_1 = __importDefault(require_convertion());
+	var week_day_names_conversion_1 = __importDefault(require_week_day_names_conversion());
+	var localized_time_1 = require_localized_time();
+	var matcher_walker_1 = require_matcher_walker();
+	function matchValue(allowedValues, value) {
+		return allowedValues.indexOf(value) !== -1;
+	}
+	var TimeMatcher = class {
+		timezone;
+		pattern;
+		expressions;
+		constructor(pattern, timezone) {
+			this.timezone = timezone;
+			this.pattern = pattern;
+			this.expressions = (0, index_1.default)(pattern);
+		}
+		match(date) {
+			const parts = new localized_time_1.LocalizedTime(date, this.timezone).getParts();
+			const runOnSecond = matchValue(this.expressions[0], parts.second);
+			const runOnMinute = matchValue(this.expressions[1], parts.minute);
+			const runOnHour = matchValue(this.expressions[2], parts.hour);
+			const runOnDay = matchValue(this.expressions[3], parts.day);
+			const runOnMonth = matchValue(this.expressions[4], parts.month);
+			const runOnWeekDay = matchValue(this.expressions[5], parseInt((0, week_day_names_conversion_1.default)(parts.weekday)));
+			return runOnSecond && runOnMinute && runOnHour && runOnDay && runOnMonth && runOnWeekDay;
+		}
+		getNextMatch(date) {
+			return new matcher_walker_1.MatcherWalker(this.pattern, date, this.timezone).matchNext().toDate();
+		}
+	};
+	exports.TimeMatcher = TimeMatcher;
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/tasks/state-machine.js
+var require_state_machine = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.StateMachine = void 0;
+	var allowedTransitions = {
+		"stopped": [
+			"stopped",
+			"idle",
+			"destroyed"
+		],
+		"idle": [
+			"idle",
+			"running",
+			"stopped",
+			"destroyed"
+		],
+		"running": [
+			"running",
+			"idle",
+			"stopped",
+			"destroyed"
+		],
+		"destroyed": ["destroyed"]
+	};
+	var StateMachine = class {
+		state;
+		constructor(initial = "stopped") {
+			this.state = initial;
+		}
+		changeState(state) {
+			if (allowedTransitions[this.state].includes(state)) this.state = state;
+			else throw new Error(`invalid transition from ${this.state} to ${state}`);
+		}
+	};
+	exports.StateMachine = StateMachine;
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/tasks/inline-scheduled-task.js
+var require_inline_scheduled_task = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.InlineScheduledTask = void 0;
+	var events_1 = __importDefault(require("events"));
+	var runner_1 = require_runner();
+	var time_matcher_1 = require_time_matcher();
+	var create_id_1 = require_create_id();
+	var state_machine_1 = require_state_machine();
+	var logger_1 = __importDefault(require_logger());
+	var localized_time_1 = require_localized_time();
+	var TaskEmitter = class extends events_1.default {};
+	var InlineScheduledTask = class {
+		emitter;
+		cronExpression;
+		timeMatcher;
+		runner;
+		id;
+		name;
+		stateMachine;
+		timezone;
+		constructor(cronExpression, taskFn, options) {
+			this.emitter = new TaskEmitter();
+			this.cronExpression = cronExpression;
+			this.id = (0, create_id_1.createID)("task", 12);
+			this.name = options?.name || this.id;
+			this.timezone = options?.timezone;
+			this.timeMatcher = new time_matcher_1.TimeMatcher(cronExpression, options?.timezone);
+			this.stateMachine = new state_machine_1.StateMachine();
+			const runnerOptions = {
+				timezone: options?.timezone,
+				noOverlap: options?.noOverlap,
+				maxExecutions: options?.maxExecutions,
+				maxRandomDelay: options?.maxRandomDelay,
+				beforeRun: (date, execution) => {
+					if (execution.reason === "scheduled") this.changeState("running");
+					this.emitter.emit("execution:started", this.createContext(date, execution));
+					return true;
+				},
+				onFinished: (date, execution) => {
+					if (execution.reason === "scheduled") this.changeState("idle");
+					this.emitter.emit("execution:finished", this.createContext(date, execution));
+					return true;
+				},
+				onError: (date, error, execution) => {
+					logger_1.default.error(error);
+					this.emitter.emit("execution:failed", this.createContext(date, execution));
+					this.changeState("idle");
+				},
+				onOverlap: (date) => {
+					this.emitter.emit("execution:overlap", this.createContext(date));
+				},
+				onMissedExecution: (date) => {
+					this.emitter.emit("execution:missed", this.createContext(date));
+				},
+				onMaxExecutions: (date) => {
+					this.emitter.emit("execution:maxReached", this.createContext(date));
+					this.destroy();
+				}
+			};
+			this.runner = new runner_1.Runner(this.timeMatcher, (date, execution) => {
+				return taskFn(this.createContext(date, execution));
+			}, runnerOptions);
+		}
+		getNextRun() {
+			if (this.stateMachine.state !== "stopped") return this.runner.nextRun();
+			return null;
+		}
+		changeState(state) {
+			if (this.runner.isStarted()) this.stateMachine.changeState(state);
+		}
+		start() {
+			if (this.runner.isStopped()) {
+				this.runner.start();
+				this.stateMachine.changeState("idle");
+				this.emitter.emit("task:started", this.createContext(/* @__PURE__ */ new Date()));
+			}
+		}
+		stop() {
+			if (this.runner.isStarted()) {
+				this.runner.stop();
+				this.stateMachine.changeState("stopped");
+				this.emitter.emit("task:stopped", this.createContext(/* @__PURE__ */ new Date()));
+			}
+		}
+		getStatus() {
+			return this.stateMachine.state;
+		}
+		destroy() {
+			if (this.stateMachine.state === "destroyed") return;
+			this.stop();
+			this.stateMachine.changeState("destroyed");
+			this.emitter.emit("task:destroyed", this.createContext(/* @__PURE__ */ new Date()));
+		}
+		execute() {
+			return new Promise((resolve, reject) => {
+				const onFail = (context) => {
+					this.off("execution:finished", onFail);
+					reject(context.execution?.error);
+				};
+				const onFinished = (context) => {
+					this.off("execution:failed", onFail);
+					resolve(context.execution?.result);
+				};
+				this.once("execution:finished", onFinished);
+				this.once("execution:failed", onFail);
+				this.runner.execute();
+			});
+		}
+		on(event, fun) {
+			this.emitter.on(event, fun);
+		}
+		off(event, fun) {
+			this.emitter.off(event, fun);
+		}
+		once(event, fun) {
+			this.emitter.once(event, fun);
+		}
+		createContext(executionDate, execution) {
+			const localTime = new localized_time_1.LocalizedTime(executionDate, this.timezone);
+			return {
+				date: localTime.toDate(),
+				dateLocalIso: localTime.toISO(),
+				triggeredAt: /* @__PURE__ */ new Date(),
+				task: this,
+				execution
+			};
+		}
+	};
+	exports.InlineScheduledTask = InlineScheduledTask;
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/task-registry.js
+var require_task_registry = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.TaskRegistry = void 0;
+	var tasks = /* @__PURE__ */ new Map();
+	var TaskRegistry = class {
+		add(task) {
+			if (this.has(task.id)) throw Error(`task ${task.id} already registred!`);
+			tasks.set(task.id, task);
+			task.on("task:destroyed", () => {
+				this.remove(task);
+			});
+		}
+		get(taskId) {
+			return tasks.get(taskId);
+		}
+		remove(task) {
+			if (this.has(task.id)) {
+				task?.destroy();
+				tasks.delete(task.id);
+			}
+		}
+		all() {
+			return tasks;
+		}
+		has(taskId) {
+			return tasks.has(taskId);
+		}
+		killAll() {
+			tasks.forEach((id) => this.remove(id));
+		}
+	};
+	exports.TaskRegistry = TaskRegistry;
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/pattern/validation/pattern-validation.js
+var require_pattern_validation = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	var index_1 = __importDefault(require_convertion());
+	var validationRegex = /^(?:\d+|\*|\*\/\d+)$/;
+	function isValidExpression(expression, min, max) {
+		const options = expression;
+		for (const option of options) {
+			const optionAsInt = parseInt(option, 10);
+			if (!Number.isNaN(optionAsInt) && (optionAsInt < min || optionAsInt > max) || !validationRegex.test(option)) return false;
+		}
+		return true;
+	}
+	function isInvalidSecond(expression) {
+		return !isValidExpression(expression, 0, 59);
+	}
+	function isInvalidMinute(expression) {
+		return !isValidExpression(expression, 0, 59);
+	}
+	function isInvalidHour(expression) {
+		return !isValidExpression(expression, 0, 23);
+	}
+	function isInvalidDayOfMonth(expression) {
+		return !isValidExpression(expression, 1, 31);
+	}
+	function isInvalidMonth(expression) {
+		return !isValidExpression(expression, 1, 12);
+	}
+	function isInvalidWeekDay(expression) {
+		return !isValidExpression(expression, 0, 7);
+	}
+	function validateFields(patterns, executablePatterns) {
+		if (isInvalidSecond(executablePatterns[0])) throw new Error(`${patterns[0]} is a invalid expression for second`);
+		if (isInvalidMinute(executablePatterns[1])) throw new Error(`${patterns[1]} is a invalid expression for minute`);
+		if (isInvalidHour(executablePatterns[2])) throw new Error(`${patterns[2]} is a invalid expression for hour`);
+		if (isInvalidDayOfMonth(executablePatterns[3])) throw new Error(`${patterns[3]} is a invalid expression for day of month`);
+		if (isInvalidMonth(executablePatterns[4])) throw new Error(`${patterns[4]} is a invalid expression for month`);
+		if (isInvalidWeekDay(executablePatterns[5])) throw new Error(`${patterns[5]} is a invalid expression for week day`);
+	}
+	function validate(pattern) {
+		if (typeof pattern !== "string") throw new TypeError("pattern must be a string!");
+		const patterns = pattern.split(" ");
+		const executablePatterns = (0, index_1.default)(pattern);
+		if (patterns.length === 5) patterns.unshift("0");
+		validateFields(patterns, executablePatterns);
+	}
+	exports.default = validate;
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/tasks/background-scheduled-task/background-scheduled-task.js
+var require_background_scheduled_task = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	var path_1$1 = require("path");
+	var child_process_1 = require("child_process");
+	var create_id_1 = require_create_id();
+	var stream_1 = require("stream");
+	var state_machine_1 = require_state_machine();
+	var localized_time_1 = require_localized_time();
+	var logger_1 = __importDefault(require_logger());
+	var time_matcher_1 = require_time_matcher();
+	var daemonPath = (0, path_1$1.resolve)(__dirname, "daemon.js");
+	var TaskEmitter = class extends stream_1.EventEmitter {};
+	var BackgroundScheduledTask = class {
+		emitter;
+		id;
+		name;
+		cronExpression;
+		taskPath;
+		options;
+		forkProcess;
+		stateMachine;
+		constructor(cronExpression, taskPath, options) {
+			this.cronExpression = cronExpression;
+			this.taskPath = taskPath;
+			this.options = options;
+			this.id = (0, create_id_1.createID)("task");
+			this.name = options?.name || this.id;
+			this.emitter = new TaskEmitter();
+			this.stateMachine = new state_machine_1.StateMachine("stopped");
+			this.on("task:stopped", () => {
+				this.forkProcess?.kill();
+				this.forkProcess = void 0;
+				this.stateMachine.changeState("stopped");
+			});
+			this.on("task:destroyed", () => {
+				this.forkProcess?.kill();
+				this.forkProcess = void 0;
+				this.stateMachine.changeState("destroyed");
+			});
+		}
+		getNextRun() {
+			if (this.stateMachine.state !== "stopped") return new time_matcher_1.TimeMatcher(this.cronExpression, this.options?.timezone).getNextMatch(/* @__PURE__ */ new Date());
+			return null;
+		}
+		start() {
+			return new Promise((resolve, reject) => {
+				if (this.forkProcess) return resolve(void 0);
+				const timeout = setTimeout(() => {
+					reject(/* @__PURE__ */ new Error("Start operation timed out"));
+				}, 5e3);
+				try {
+					this.forkProcess = (0, child_process_1.fork)(daemonPath);
+					this.forkProcess.on("error", (err) => {
+						clearTimeout(timeout);
+						reject(/* @__PURE__ */ new Error(`Error on daemon: ${err.message}`));
+					});
+					this.forkProcess.on("exit", (code, signal) => {
+						if (code !== 0 && signal !== "SIGTERM") {
+							const erro = /* @__PURE__ */ new Error(`node-cron daemon exited with code ${code || signal}`);
+							logger_1.default.error(erro);
+							clearTimeout(timeout);
+							reject(erro);
+						}
+					});
+					this.forkProcess.on("message", (message) => {
+						if (message.jsonError) {
+							if (message.context?.execution) {
+								message.context.execution.error = deserializeError(message.jsonError);
+								delete message.jsonError;
+							}
+						}
+						if (message.context?.task?.state) this.stateMachine.changeState(message.context?.task?.state);
+						if (message.context) {
+							const execution = message.context?.execution;
+							delete execution?.hasError;
+							const context = this.createContext(new Date(message.context.date), execution);
+							this.emitter.emit(message.event, context);
+						}
+					});
+					this.once("task:started", () => {
+						this.stateMachine.changeState("idle");
+						clearTimeout(timeout);
+						resolve(void 0);
+					});
+					this.forkProcess.send({
+						command: "task:start",
+						path: this.taskPath,
+						cron: this.cronExpression,
+						options: this.options
+					});
+				} catch (error) {
+					reject(error);
+				}
+			});
+		}
+		stop() {
+			return new Promise((resolve, reject) => {
+				if (!this.forkProcess) return resolve(void 0);
+				const timeoutId = setTimeout(() => {
+					clearTimeout(timeoutId);
+					reject(/* @__PURE__ */ new Error("Stop operation timed out"));
+				}, 5e3);
+				const cleanupAndResolve = () => {
+					clearTimeout(timeoutId);
+					this.off("task:stopped", onStopped);
+					this.forkProcess = void 0;
+					resolve(void 0);
+				};
+				const onStopped = () => {
+					cleanupAndResolve();
+				};
+				this.once("task:stopped", onStopped);
+				this.forkProcess.send({ command: "task:stop" });
+			});
+		}
+		getStatus() {
+			return this.stateMachine.state;
+		}
+		destroy() {
+			return new Promise((resolve, reject) => {
+				if (!this.forkProcess) return resolve(void 0);
+				const timeoutId = setTimeout(() => {
+					clearTimeout(timeoutId);
+					reject(/* @__PURE__ */ new Error("Destroy operation timed out"));
+				}, 5e3);
+				const onDestroy = () => {
+					clearTimeout(timeoutId);
+					this.off("task:destroyed", onDestroy);
+					resolve(void 0);
+				};
+				this.once("task:destroyed", onDestroy);
+				this.forkProcess.send({ command: "task:destroy" });
+			});
+		}
+		execute() {
+			return new Promise((resolve, reject) => {
+				if (!this.forkProcess) return reject(/* @__PURE__ */ new Error("Cannot execute background task because it hasn't been started yet. Please initialize the task using the start() method before attempting to execute it."));
+				const timeoutId = setTimeout(() => {
+					cleanupListeners();
+					reject(/* @__PURE__ */ new Error("Execution timeout exceeded"));
+				}, 5e3);
+				const cleanupListeners = () => {
+					clearTimeout(timeoutId);
+					this.off("execution:finished", onFinished);
+					this.off("execution:failed", onFail);
+				};
+				const onFinished = (context) => {
+					cleanupListeners();
+					resolve(context.execution?.result);
+				};
+				const onFail = (context) => {
+					cleanupListeners();
+					reject(context.execution?.error || /* @__PURE__ */ new Error("Execution failed without specific error"));
+				};
+				this.once("execution:finished", onFinished);
+				this.once("execution:failed", onFail);
+				this.forkProcess.send({ command: "task:execute" });
+			});
+		}
+		on(event, fun) {
+			this.emitter.on(event, fun);
+		}
+		off(event, fun) {
+			this.emitter.off(event, fun);
+		}
+		once(event, fun) {
+			this.emitter.once(event, fun);
+		}
+		createContext(executionDate, execution) {
+			const localTime = new localized_time_1.LocalizedTime(executionDate, this.options?.timezone);
+			return {
+				date: localTime.toDate(),
+				dateLocalIso: localTime.toISO(),
+				triggeredAt: /* @__PURE__ */ new Date(),
+				task: this,
+				execution
+			};
+		}
+	};
+	function deserializeError(str) {
+		const data = JSON.parse(str);
+		const err = new (globalThis[data.name] || Error)(data.message);
+		if (data.stack) err.stack = data.stack;
+		Object.keys(data).forEach((key) => {
+			if (![
+				"name",
+				"message",
+				"stack"
+			].includes(key)) err[key] = data[key];
+		});
+		return err;
+	}
+	exports.default = BackgroundScheduledTask;
+}));
+//#endregion
+//#region node_modules/node-cron/dist/esm/node-cron.js
+var require_node_cron = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __importDefault = exports && exports.__importDefault || function(mod) {
+		return mod && mod.__esModule ? mod : { "default": mod };
+	};
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.nodeCron = exports.getTask = exports.getTasks = void 0;
+	exports.schedule = schedule;
+	exports.createTask = createTask;
+	exports.solvePath = solvePath;
+	exports.validate = validate;
+	var inline_scheduled_task_1 = require_inline_scheduled_task();
+	var task_registry_1 = require_task_registry();
+	var pattern_validation_1 = __importDefault(require_pattern_validation());
+	var background_scheduled_task_1 = __importDefault(require_background_scheduled_task());
+	var path_1 = __importDefault(require("path"));
+	var url_1 = require("url");
+	var registry = new task_registry_1.TaskRegistry();
+	function schedule(expression, func, options) {
+		const task = createTask(expression, func, options);
+		task.start();
+		return task;
+	}
+	function createTask(expression, func, options) {
+		let task;
+		if (func instanceof Function) task = new inline_scheduled_task_1.InlineScheduledTask(expression, func, options);
+		else {
+			const taskPath = solvePath(func);
+			task = new background_scheduled_task_1.default(expression, taskPath, options);
+		}
+		registry.add(task);
+		return task;
+	}
+	function solvePath(filePath) {
+		if (path_1.default.isAbsolute(filePath)) return (0, url_1.pathToFileURL)(filePath).href;
+		if (filePath.startsWith("file://")) return filePath;
+		const stackLines = (/* @__PURE__ */ new Error()).stack?.split("\n");
+		if (stackLines) {
+			stackLines?.shift();
+			const match = (stackLines?.find((line) => {
+				return line.indexOf(__filename) === -1;
+			}))?.match(/(file:\/\/)?(((\/?)(\w:))?([/\\].+)):\d+:\d+/);
+			if (match) {
+				const dir = `${match[5] ?? ""}${path_1.default.dirname(match[6])}`;
+				return (0, url_1.pathToFileURL)(path_1.default.resolve(dir, filePath)).href;
+			}
+		}
+		throw new Error(`Could not locate task file ${filePath}`);
+	}
+	function validate(expression) {
+		try {
+			(0, pattern_validation_1.default)(expression);
+			return true;
+		} catch (e) {
+			return false;
+		}
+	}
+	exports.getTasks = registry.all;
+	exports.getTask = registry.get;
+	exports.nodeCron = {
+		schedule,
+		createTask,
+		validate,
+		getTasks: exports.getTasks,
+		getTask: exports.getTask
+	};
+	exports.default = exports.nodeCron;
+}));
+//#endregion
+//#region electron/workers/runWorker.ts
+var import_node_cron = /* @__PURE__ */ __toESM(require_node_cron());
+function runAnalyticsWorker() {
+	return new Promise((resolve) => {
+		process.env.NODE_ENV === "development" ? path.default.resolve(__dirname, "analytics.worker.js") : path.default.resolve(__dirname, "analytics.worker.js");
+		const worker = new worker_threads.Worker(path.default.resolve(__dirname, "analytics.worker.js"));
+		worker.postMessage({ type: "ANALYTICS" });
+		worker.on("message", (data) => {
+			resolve(data);
+			worker.terminate();
+		});
+		worker.on("error", (error) => {
+			console.error("Worker thread error:", error);
+			resolve({ error: error.message });
+			worker.terminate();
+		});
+	});
+}
+function runSyncWorker() {
+	return new Promise((resolve) => {
+		const worker = new worker_threads.Worker(path.default.resolve(__dirname, "sync.worker.js"));
+		worker.postMessage({ type: "SYNC" });
+		worker.on("message", (data) => {
+			resolve(data);
+			worker.terminate();
+		});
+		worker.on("error", (error) => {
+			console.error("Worker thread error:", error);
+			resolve({ error: error.message });
+			worker.terminate();
+		});
+	});
+}
+//#endregion
+//#region server/cron.ts
+function startCron() {
+	import_node_cron.schedule("0 9 * * *", async () => {
+		console.log("CRON: Running Daily job");
+		try {
+			console.log("CRON: Daily job completed");
+		} catch (err) {
+			console.error("CRON Error in daily job:", err);
+		}
+	});
+	import_node_cron.schedule("0 0 * * 0", async () => {
+		console.log("CRON: Running Weekly analytics");
+		try {
+			const result = await runAnalyticsWorker();
+			console.log("CRON: Weekly analytics result:", result);
+		} catch (err) {
+			console.error("CRON Error in weekly analytics:", err);
+		}
+	});
+	import_node_cron.schedule("*/10 * * * *", async () => {
+		console.log("CRON: Running Sync Job");
+		try {
+			const result = await runSyncWorker();
+			console.log("CRON: Sync result:", result);
+		} catch (err) {
+			console.error("CRON Error in sync:", err);
+		}
+	});
+	console.log("Cron jobs initialized.");
+}
+//#endregion
 //#region server/index.ts
 function startServer() {
 	const app = createApp();
@@ -30786,6 +32060,7 @@ function startServer() {
 	app.listen(PORT, () => {
 		console.log(`Server running on http://localhost:${PORT}`);
 		startWorker();
+		startCron();
 	});
 }
 if ({}.url === `file://${process.argv[1]}`) startServer();
@@ -30807,6 +32082,14 @@ function createWindow() {
 	else win.loadFile(path.default.join(__dirname, "../dist/index.html"));
 }
 electron.app.whenReady().then(() => {
+	electron.ipcMain.handle("notify", (event, msg) => {
+		console.log(`[IPC Notify]: ${msg}`);
+		return true;
+	});
+	electron.ipcMain.handle("log", (event, msg) => {
+		console.log(`[IPC Log]: ${msg}`);
+		return true;
+	});
 	startServer();
 	createWindow();
 	electron.app.on("activate", () => {

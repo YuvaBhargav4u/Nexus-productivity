@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { Plus, Trash2, Edit3 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 export default function Notes() {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState<any[]>([]);
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
 

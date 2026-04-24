@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useFeatureLog } from "@/hooks/useFeatureLog";
-import { Plus, Check, Trash2, Clock, AlertTriangle } from "lucide-react";
+import { Plus, Check, Trash2, Clock } from "lucide-react";
 
 export default function Tasks() {
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState<any[]>([]);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [priority, setPriority] = useState("MEDIUM");
   const log = useFeatureLog();

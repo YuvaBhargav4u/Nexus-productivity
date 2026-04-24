@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 import path from "path";
 import { startServer } from "../server/index";
 
@@ -29,6 +29,16 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  ipcMain.handle("notify", (event, msg) => {
+    console.log(`[IPC Notify]: ${msg}`);
+    return true;
+  });
+
+  ipcMain.handle("log", (event, msg) => {
+    console.log(`[IPC Log]: ${msg}`);
+    return true;
+  });
+
   startServer();
   createWindow();
 

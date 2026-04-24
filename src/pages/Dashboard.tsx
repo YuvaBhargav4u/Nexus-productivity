@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { api } from "@/lib/api";
 import { useFeatureLog } from "@/hooks/useFeatureLog";
 import { ArrowUpRight, ArrowDownRight, Clock, CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import { FeatureWrapper } from "@/components/FeatureWrapper";
+
+const HeavyChart = lazy(() => import("@/components/HeavyChart"));
 
 export default function Dashboard() {
   const log = useFeatureLog();
@@ -147,6 +150,15 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Lazy-loaded Heavy Chart wrapped in Feature Gating */}
+      <div style={{ marginTop: '2rem' }}>
+        <FeatureWrapper enabled={true}>
+          <Suspense fallback={<div className="glass-panel" style={{ textAlign: 'center', padding: '2rem' }}>Loading Chart...</div>}>
+            <HeavyChart />
+          </Suspense>
+        </FeatureWrapper>
       </div>
     </div>
   );

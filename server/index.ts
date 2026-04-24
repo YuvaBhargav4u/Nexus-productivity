@@ -1,5 +1,6 @@
 import { createApp } from "./app";
 import { startWorker } from "./worker";
+import { startCron } from "./cron";
 
 export function startServer() {
   const app = createApp();
@@ -8,6 +9,7 @@ export function startServer() {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
     startWorker();
+    startCron();
   });
 }
 
