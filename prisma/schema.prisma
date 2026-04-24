@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+model Account {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String
+  balance   Float
+  createdAt DateTime @default(now())
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  amount      Float
+  type        String
+  description String?
+  date        DateTime
+  accountId   Int
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String
+}
+
+model Budget {
+  id         Int    @id @default(autoincrement())
+  categoryId Int
+  amount     Float
+}
+
+model Investment {
+  id       Int    @id @default(autoincrement())
+  name     String
+  quantity Float
+  price    Float
+}
+
+model Task {
+  id       Int    @id @default(autoincrement())
+  title    String
+  status   String
+  priority String @default("MEDIUM")
+}
+
+model HabitTemplate {
+  id   Int    @id @default(autoincrement())
+  name String
+}
+
+model HabitLog {
+  id      Int      @id @default(autoincrement())
+  habitId Int
+  date    DateTime
+  done    Boolean
+}
+
+model Note {
+  id      Int    @id @default(autoincrement())
+  title   String
+  content String
+  type    String
+}
+
+model AppSettings {
+  id    Int    @id
+  theme String
+}
+
+model FeatureUsageLog {
+  id        Int      @id @default(autoincrement())
+  featureId String
+  invokedAt DateTime
+}
