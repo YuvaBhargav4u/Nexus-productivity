@@ -45,4 +45,24 @@ export function runSyncWorker() {
         worker.terminate();
       });
     });
-  }
+}
+
+export function runReportWorker(payload?: any) {
+    return new Promise((resolve) => {
+      const worker = new Worker(path.resolve(__dirname, "report.worker.js"));
+  
+      worker.postMessage({ type: "REPORT", payload });
+  
+      worker.on("message", (data) => {
+        resolve(data);
+        worker.terminate();
+      });
+
+      worker.on("error", (error) => {
+        console.error("Worker thread error:", error);
+        resolve({ error: error.message });
+        worker.terminate();
+      });
+    });
+}
+

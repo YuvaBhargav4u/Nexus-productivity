@@ -28,11 +28,28 @@ router.post("/", async (req, res) => {
 
 router.put("/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const tx = await prisma.transaction.update({
-    where: { id },
-    data: req.body,
-  });
-  res.json(tx);
+  const oldTx = await prisma.transaction.findUnique({ where: { id } });
+  if (!oldTx) return res.status(404).json({ error: "Not found" });
+
+  try {
+    const [_, tx, __] = await prisma.$transaction([
+      prisma.account.update({
+        where: { id: oldTx.accountId },
+        data: { balance: oldTx.type === 'EXPENSE' ? { increment: oldTx.amount } : { decrement: oldTx.amount } }
+      }),
+      prisma.transaction.update({
+        where: { id },
+        data: req.body,
+      }),
+      prisma.account.update({
+        where: { id: req.body.accountId || oldTx.accountId },
+        data: { balance: req.body.type === 'EXPENSE' ? { decrement: req.body.amount } : { increment: req.body.amount } }
+      })
+    ]);
+    res.json(tx);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to update transaction" });
+  }
 });
 
 router.delete("/:id", async (req, res) => {

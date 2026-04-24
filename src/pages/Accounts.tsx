@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, ArrowRight } from "lucide-react";
 
 export default function Accounts() {
   const [data, setData] = useState([]);
   const [name, setName] = useState("");
   const [type, setType] = useState("BANK");
   const [balance, setBalance] = useState("");
+
+  const [transferAmount, setTransferAmount] = useState("");
+  const [fromAccount, setFromAccount] = useState("");
+  const [toAccount, setToAccount] = useState("");
 
   async function fetchData() {
     try {
@@ -42,6 +46,29 @@ export default function Accounts() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  async function handleTransfer(e: React.FormEvent) {
+    e.preventDefault();
+    if (!transferAmount || !fromAccount || !toAccount || fromAccount === toAccount) return;
+    try {
+      await api.post("/transactions", {
+        amount: parseFloat(transferAmount),
+        type: "EXPENSE",
+        description: "Transfer Out",
+        date: new Date().toISOString(),
+        accountId: parseInt(fromAccount)
+      });
+      await api.post("/transactions", {
+        amount: parseFloat(transferAmount),
+        type: "INCOME",
+        description: "Transfer In",
+        date: new Date().toISOString(),
+        accountId: parseInt(toAccount)
+      });
+      setTransferAmount("");
+      fetchData();
+    } catch (e) { console.error(e); }
+  }
 
   return (
     <div>
@@ -86,6 +113,37 @@ export default function Accounts() {
           </button>
         </form>
       </div>
+
+      {data.length > 1 && (
+      <div className="glass-panel" style={{ marginBottom: '2rem' }}>
+        <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <ArrowRight size={18} /> Transfer Funds
+        </h3>
+        <form onSubmit={handleTransfer} className="grid-4" style={{ alignItems: 'flex-end' }}>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label>From</label>
+            <select value={fromAccount} onChange={e => setFromAccount(e.target.value)} required>
+              <option value="">Select Account</option>
+              {data.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label>To</label>
+            <select value={toAccount} onChange={e => setToAccount(e.target.value)} required>
+              <option value="">Select Account</option>
+              {data.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label>Amount</label>
+            <input type="number" step="0.01" min="0" value={transferAmount} onChange={e => setTransferAmount(e.target.value)} required />
+          </div>
+          <button type="submit" className="primary" style={{ height: '44px' }}>
+            Transfer
+          </button>
+        </form>
+      </div>
+      )}
 
       <div className="grid-3">
         {data.map((a: any) => (

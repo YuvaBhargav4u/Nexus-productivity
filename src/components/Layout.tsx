@@ -8,7 +8,12 @@ import {
   Activity,
   BookOpen,
   Settings,
-  Zap
+  Zap,
+  Target,
+  Clock,
+  Book,
+  FileText,
+  BarChart2
 } from "lucide-react";
 
 export default function Layout() {
@@ -23,6 +28,11 @@ export default function Layout() {
     { path: "/investments", label: "Investments", icon: <TrendingUp size={20} /> },
     { path: "/habits", label: "Habits", icon: <Zap size={20} /> },
     { path: "/notes", label: "Notes", icon: <BookOpen size={20} /> },
+    { path: "/goals", label: "Goals", icon: <Target size={20} /> },
+    { path: "/time-tracking", label: "Time Tracking", icon: <Clock size={20} /> },
+    { path: "/journal", label: "Journal", icon: <Book size={20} /> },
+    { path: "/reports", label: "Reports", icon: <FileText size={20} /> },
+    { path: "/analytics", label: "Analytics", icon: <BarChart2 size={20} /> },
     { path: "/settings", label: "Settings", icon: <Settings size={20} /> },
   ];
 

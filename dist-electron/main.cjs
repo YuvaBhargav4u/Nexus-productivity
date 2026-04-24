@@ -30368,6 +30368,8 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.Prisma.TaskScalarFieldEnum = {
 		id: "id",
 		title: "title",
+		description: "description",
+		dueDate: "dueDate",
 		status: "status",
 		priority: "priority"
 	};
@@ -30396,6 +30398,37 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 		featureId: "featureId",
 		invokedAt: "invokedAt"
 	};
+	exports.Prisma.GoalScalarFieldEnum = {
+		id: "id",
+		title: "title",
+		type: "type",
+		targetValue: "targetValue",
+		currentValue: "currentValue",
+		deadline: "deadline",
+		status: "status"
+	};
+	exports.Prisma.TimeLogScalarFieldEnum = {
+		id: "id",
+		taskId: "taskId",
+		description: "description",
+		startTime: "startTime",
+		endTime: "endTime",
+		duration: "duration"
+	};
+	exports.Prisma.JournalEntryScalarFieldEnum = {
+		id: "id",
+		date: "date",
+		content: "content",
+		mood: "mood",
+		tags: "tags"
+	};
+	exports.Prisma.AnalyticsDataScalarFieldEnum = {
+		id: "id",
+		financialScore: "financialScore",
+		productivityScore: "productivityScore",
+		habitConsistencyScore: "habitConsistencyScore",
+		dateComputed: "dateComputed"
+	};
 	exports.Prisma.SortOrder = {
 		asc: "asc",
 		desc: "desc"
@@ -30415,7 +30448,11 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 		HabitLog: "HabitLog",
 		Note: "Note",
 		AppSettings: "AppSettings",
-		FeatureUsageLog: "FeatureUsageLog"
+		FeatureUsageLog: "FeatureUsageLog",
+		Goal: "Goal",
+		TimeLog: "TimeLog",
+		JournalEntry: "JournalEntry",
+		AnalyticsData: "AnalyticsData"
 	};
 	/**
 	* Create the Client
@@ -30449,13 +30486,12 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 		"engineVersion": "605197351a3c8bdd595af2d2a9bc3025bca48ea2",
 		"datasourceNames": ["db"],
 		"activeProvider": "sqlite",
-		"postinstall": false,
 		"inlineDatasources": { "db": { "url": {
 			"fromEnvVar": "DATABASE_URL",
 			"value": null
 		} } },
-		"inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Account {\n  id        Int      @id @default(autoincrement())\n  name      String\n  type      String\n  balance   Float\n  createdAt DateTime @default(now())\n}\n\nmodel Transaction {\n  id          Int      @id @default(autoincrement())\n  amount      Float\n  type        String\n  description String?\n  date        DateTime\n  accountId   Int\n}\n\nmodel Category {\n  id   Int    @id @default(autoincrement())\n  name String\n}\n\nmodel Budget {\n  id         Int   @id @default(autoincrement())\n  categoryId Int\n  amount     Float\n}\n\nmodel Investment {\n  id       Int    @id @default(autoincrement())\n  name     String\n  quantity Float\n  price    Float\n}\n\nmodel Task {\n  id       Int    @id @default(autoincrement())\n  title    String\n  status   String\n  priority String @default(\"MEDIUM\")\n}\n\nmodel HabitTemplate {\n  id   Int    @id @default(autoincrement())\n  name String\n}\n\nmodel HabitLog {\n  id      Int      @id @default(autoincrement())\n  habitId Int\n  date    DateTime\n  done    Boolean\n}\n\nmodel Note {\n  id      Int    @id @default(autoincrement())\n  title   String\n  content String\n  type    String\n}\n\nmodel AppSettings {\n  id    Int    @id\n  theme String\n}\n\nmodel FeatureUsageLog {\n  id        Int      @id @default(autoincrement())\n  featureId String\n  invokedAt DateTime\n}\n",
-		"inlineSchemaHash": "41f849fcb7173cf694ee3426cd35827c34d01a74f2ad12defc345d1cb0c38589",
+		"inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Account {\n  id        Int      @id @default(autoincrement())\n  name      String\n  type      String\n  balance   Float\n  createdAt DateTime @default(now())\n}\n\nmodel Transaction {\n  id          Int      @id @default(autoincrement())\n  amount      Float\n  type        String\n  description String?\n  date        DateTime\n  accountId   Int\n}\n\nmodel Category {\n  id   Int    @id @default(autoincrement())\n  name String\n}\n\nmodel Budget {\n  id         Int   @id @default(autoincrement())\n  categoryId Int\n  amount     Float\n}\n\nmodel Investment {\n  id       Int    @id @default(autoincrement())\n  name     String\n  quantity Float\n  price    Float\n}\n\nmodel Task {\n  id          Int       @id @default(autoincrement())\n  title       String\n  description String?\n  dueDate     DateTime?\n  status      String\n  priority    String    @default(\"MEDIUM\")\n}\n\nmodel HabitTemplate {\n  id   Int    @id @default(autoincrement())\n  name String\n}\n\nmodel HabitLog {\n  id      Int      @id @default(autoincrement())\n  habitId Int\n  date    DateTime\n  done    Boolean\n}\n\nmodel Note {\n  id      Int    @id @default(autoincrement())\n  title   String\n  content String\n  type    String\n}\n\nmodel AppSettings {\n  id    Int    @id\n  theme String\n}\n\nmodel FeatureUsageLog {\n  id        Int      @id @default(autoincrement())\n  featureId String\n  invokedAt DateTime\n}\n\nmodel Goal {\n  id           Int       @id @default(autoincrement())\n  title        String\n  type         String\n  targetValue  Float?\n  currentValue Float?    @default(0)\n  deadline     DateTime?\n  status       String    @default(\"ACTIVE\")\n}\n\nmodel TimeLog {\n  id          Int       @id @default(autoincrement())\n  taskId      Int?\n  description String\n  startTime   DateTime\n  endTime     DateTime?\n  duration    Int?\n}\n\nmodel JournalEntry {\n  id      Int      @id @default(autoincrement())\n  date    DateTime\n  content String\n  mood    String?\n  tags    String?\n}\n\nmodel AnalyticsData {\n  id                    Int      @id @default(autoincrement())\n  financialScore        Float\n  productivityScore     Float\n  habitConsistencyScore Float\n  dateComputed          DateTime @default(now())\n}\n",
+		"inlineSchemaHash": "d7c4f1daca8bd6ea692cdea6200eafa4bb3d7444442bba17cb9998ed85d30a69",
 		"copyEngine": true
 	};
 	var fs = require("fs");
@@ -30468,7 +30504,7 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 		config.dirname = path$3.join(process.cwd(), alternativePath);
 		config.isBundled = true;
 	}
-	config.runtimeDataModel = JSON.parse("{\"models\":{\"Account\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"balance\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"DateTime\",\"default\":{\"name\":\"now\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Transaction\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"amount\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"description\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"accountId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Category\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Budget\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"categoryId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"amount\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Investment\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"quantity\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"price\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Task\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"status\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"priority\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"String\",\"default\":\"MEDIUM\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"HabitTemplate\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"HabitLog\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"habitId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"done\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Boolean\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Note\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"content\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"AppSettings\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"theme\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"FeatureUsageLog\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"featureId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"invokedAt\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false}},\"enums\":{},\"types\":{}}");
+	config.runtimeDataModel = JSON.parse("{\"models\":{\"Account\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"balance\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"DateTime\",\"default\":{\"name\":\"now\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Transaction\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"amount\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"description\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"accountId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Category\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Budget\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"categoryId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"amount\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Investment\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"quantity\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"price\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Task\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"description\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"dueDate\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"status\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"priority\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"String\",\"default\":\"MEDIUM\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"HabitTemplate\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"HabitLog\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"habitId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"done\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Boolean\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Note\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"content\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"AppSettings\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"theme\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"FeatureUsageLog\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"featureId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"invokedAt\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Goal\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"targetValue\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"currentValue\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Float\",\"default\":0,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"deadline\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"status\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"String\",\"default\":\"ACTIVE\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"TimeLog\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"taskId\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"description\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"startTime\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"endTime\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"duration\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"JournalEntry\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"content\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"mood\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"tags\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"AnalyticsData\":{\"dbName\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"financialScore\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"productivityScore\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"habitConsistencyScore\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Float\",\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"dateComputed\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"DateTime\",\"default\":{\"name\":\"now\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false}},\"enums\":{},\"types\":{}}");
 	defineDmmfProperty(exports.Prisma, config.runtimeDataModel);
 	config.engineWasm = void 0;
 	var { warnEnvConflicts } = require_library();
@@ -30501,12 +30537,12 @@ var import_default = require_default();
 var prisma = new import_default.PrismaClient();
 //#endregion
 //#region server/routes/transactions.ts
-var router$8 = (0, import_express.Router)();
-router$8.get("/", async (req, res) => {
+var router$13 = (0, import_express.Router)();
+router$13.get("/", async (req, res) => {
 	const data = await prisma.transaction.findMany();
 	res.json(data);
 });
-router$8.post("/", async (req, res) => {
+router$13.post("/", async (req, res) => {
 	try {
 		const { amount, type, accountId } = req.body;
 		const [tx, account] = await prisma.$transaction([prisma.transaction.create({ data: req.body }), prisma.account.update({
@@ -30518,15 +30554,31 @@ router$8.post("/", async (req, res) => {
 		res.status(500).json({ error: "Failed to process transaction" });
 	}
 });
-router$8.put("/:id", async (req, res) => {
+router$13.put("/:id", async (req, res) => {
 	const id = Number(req.params.id);
-	const tx = await prisma.transaction.update({
-		where: { id },
-		data: req.body
-	});
-	res.json(tx);
+	const oldTx = await prisma.transaction.findUnique({ where: { id } });
+	if (!oldTx) return res.status(404).json({ error: "Not found" });
+	try {
+		const [_, tx, __] = await prisma.$transaction([
+			prisma.account.update({
+				where: { id: oldTx.accountId },
+				data: { balance: oldTx.type === "EXPENSE" ? { increment: oldTx.amount } : { decrement: oldTx.amount } }
+			}),
+			prisma.transaction.update({
+				where: { id },
+				data: req.body
+			}),
+			prisma.account.update({
+				where: { id: req.body.accountId || oldTx.accountId },
+				data: { balance: req.body.type === "EXPENSE" ? { decrement: req.body.amount } : { increment: req.body.amount } }
+			})
+		]);
+		res.json(tx);
+	} catch (error) {
+		res.status(500).json({ error: "Failed to update transaction" });
+	}
 });
-router$8.delete("/:id", async (req, res) => {
+router$13.delete("/:id", async (req, res) => {
 	try {
 		const id = Number(req.params.id);
 		const tx = await prisma.transaction.findUnique({ where: { id } });
@@ -30542,16 +30594,16 @@ router$8.delete("/:id", async (req, res) => {
 });
 //#endregion
 //#region server/routes/tasks.ts
-var router$7 = (0, import_express.Router)();
-router$7.get("/", async (req, res) => {
+var router$12 = (0, import_express.Router)();
+router$12.get("/", async (req, res) => {
 	const data = await prisma.task.findMany();
 	res.json(data);
 });
-router$7.post("/", async (req, res) => {
+router$12.post("/", async (req, res) => {
 	const data = await prisma.task.create({ data: req.body });
 	res.json(data);
 });
-router$7.put("/:id", async (req, res) => {
+router$12.put("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	const data = await prisma.task.update({
 		where: { id },
@@ -30559,23 +30611,23 @@ router$7.put("/:id", async (req, res) => {
 	});
 	res.json(data);
 });
-router$7.delete("/:id", async (req, res) => {
+router$12.delete("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	await prisma.task.delete({ where: { id } });
 	res.json({ success: true });
 });
 //#endregion
 //#region server/routes/accounts.ts
-var router$6 = (0, import_express.Router)();
-router$6.get("/", async (req, res) => {
+var router$11 = (0, import_express.Router)();
+router$11.get("/", async (req, res) => {
 	const data = await prisma.account.findMany();
 	res.json(data);
 });
-router$6.post("/", async (req, res) => {
+router$11.post("/", async (req, res) => {
 	const data = await prisma.account.create({ data: req.body });
 	res.json(data);
 });
-router$6.put("/:id", async (req, res) => {
+router$11.put("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	const data = await prisma.account.update({
 		where: { id },
@@ -30583,23 +30635,23 @@ router$6.put("/:id", async (req, res) => {
 	});
 	res.json(data);
 });
-router$6.delete("/:id", async (req, res) => {
+router$11.delete("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	await prisma.account.delete({ where: { id } });
 	res.json({ success: true });
 });
 //#endregion
 //#region server/routes/categories.ts
-var router$5 = (0, import_express.Router)();
-router$5.get("/", async (req, res) => {
+var router$10 = (0, import_express.Router)();
+router$10.get("/", async (req, res) => {
 	const data = await prisma.category.findMany();
 	res.json(data);
 });
-router$5.post("/", async (req, res) => {
+router$10.post("/", async (req, res) => {
 	const data = await prisma.category.create({ data: req.body });
 	res.json(data);
 });
-router$5.put("/:id", async (req, res) => {
+router$10.put("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	const data = await prisma.category.update({
 		where: { id },
@@ -30607,23 +30659,23 @@ router$5.put("/:id", async (req, res) => {
 	});
 	res.json(data);
 });
-router$5.delete("/:id", async (req, res) => {
+router$10.delete("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	await prisma.category.delete({ where: { id } });
 	res.json({ success: true });
 });
 //#endregion
 //#region server/routes/budgets.ts
-var router$4 = (0, import_express.Router)();
-router$4.get("/", async (req, res) => {
+var router$9 = (0, import_express.Router)();
+router$9.get("/", async (req, res) => {
 	const data = await prisma.budget.findMany();
 	res.json(data);
 });
-router$4.post("/", async (req, res) => {
+router$9.post("/", async (req, res) => {
 	const data = await prisma.budget.create({ data: req.body });
 	res.json(data);
 });
-router$4.put("/:id", async (req, res) => {
+router$9.put("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	const data = await prisma.budget.update({
 		where: { id },
@@ -30631,23 +30683,23 @@ router$4.put("/:id", async (req, res) => {
 	});
 	res.json(data);
 });
-router$4.delete("/:id", async (req, res) => {
+router$9.delete("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	await prisma.budget.delete({ where: { id } });
 	res.json({ success: true });
 });
 //#endregion
 //#region server/routes/investments.ts
-var router$3 = (0, import_express.Router)();
-router$3.get("/", async (req, res) => {
+var router$8 = (0, import_express.Router)();
+router$8.get("/", async (req, res) => {
 	const data = await prisma.investment.findMany();
 	res.json(data);
 });
-router$3.post("/", async (req, res) => {
+router$8.post("/", async (req, res) => {
 	const data = await prisma.investment.create({ data: req.body });
 	res.json(data);
 });
-router$3.put("/:id", async (req, res) => {
+router$8.put("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	const data = await prisma.investment.update({
 		where: { id },
@@ -30655,39 +30707,39 @@ router$3.put("/:id", async (req, res) => {
 	});
 	res.json(data);
 });
-router$3.delete("/:id", async (req, res) => {
+router$8.delete("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	await prisma.investment.delete({ where: { id } });
 	res.json({ success: true });
 });
 //#endregion
 //#region server/routes/habits.ts
-var router$2 = (0, import_express.Router)();
-router$2.get("/templates", async (req, res) => {
+var router$7 = (0, import_express.Router)();
+router$7.get("/templates", async (req, res) => {
 	const data = await prisma.habitTemplate.findMany();
 	res.json(data);
 });
-router$2.post("/templates", async (req, res) => {
+router$7.post("/templates", async (req, res) => {
 	const data = await prisma.habitTemplate.create({ data: req.body });
 	res.json(data);
 });
-router$2.delete("/templates/:id", async (req, res) => {
+router$7.delete("/templates/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	await prisma.habitTemplate.delete({ where: { id } });
 	res.json({ success: true });
 });
-router$2.get("/logs", async (req, res) => {
+router$7.get("/logs", async (req, res) => {
 	const data = await prisma.habitLog.findMany();
 	res.json(data);
 });
-router$2.post("/logs", async (req, res) => {
+router$7.post("/logs", async (req, res) => {
 	const data = await prisma.habitLog.create({ data: {
 		...req.body,
 		date: new Date(req.body.date)
 	} });
 	res.json(data);
 });
-router$2.put("/logs/:id", async (req, res) => {
+router$7.put("/logs/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	const data = await prisma.habitLog.update({
 		where: { id },
@@ -30697,16 +30749,16 @@ router$2.put("/logs/:id", async (req, res) => {
 });
 //#endregion
 //#region server/routes/notes.ts
-var router$1 = (0, import_express.Router)();
-router$1.get("/", async (req, res) => {
+var router$6 = (0, import_express.Router)();
+router$6.get("/", async (req, res) => {
 	const data = await prisma.note.findMany();
 	res.json(data);
 });
-router$1.post("/", async (req, res) => {
+router$6.post("/", async (req, res) => {
 	const data = await prisma.note.create({ data: req.body });
 	res.json(data);
 });
-router$1.put("/:id", async (req, res) => {
+router$6.put("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	const data = await prisma.note.update({
 		where: { id },
@@ -30714,24 +30766,169 @@ router$1.put("/:id", async (req, res) => {
 	});
 	res.json(data);
 });
-router$1.delete("/:id", async (req, res) => {
+router$6.delete("/:id", async (req, res) => {
 	const id = Number(req.params.id);
 	await prisma.note.delete({ where: { id } });
 	res.json({ success: true });
 });
 //#endregion
 //#region server/routes/featureUsage.ts
-var router = (0, import_express.Router)();
-router.post("/", async (req, res) => {
+var router$5 = (0, import_express.Router)();
+router$5.post("/", async (req, res) => {
 	const data = await prisma.featureUsageLog.create({ data: {
 		featureId: req.body.featureId,
 		invokedAt: new Date(req.body.invokedAt)
 	} });
 	res.json(data);
 });
-router.get("/", async (req, res) => {
+router$5.get("/", async (req, res) => {
 	const data = await prisma.featureUsageLog.findMany();
 	res.json(data);
+});
+//#endregion
+//#region server/routes/goals.ts
+var router$4 = (0, import_express.Router)();
+router$4.post("/", async (req, res) => {
+	const data = await prisma.goal.create({ data: req.body });
+	res.json(data);
+});
+router$4.get("/", async (req, res) => {
+	const data = await prisma.goal.findMany();
+	res.json(data);
+});
+router$4.put("/:id", async (req, res) => {
+	const { id } = req.params;
+	const data = await prisma.goal.update({
+		where: { id: Number(id) },
+		data: req.body
+	});
+	res.json(data);
+});
+router$4.delete("/:id", async (req, res) => {
+	const { id } = req.params;
+	await prisma.goal.delete({ where: { id: Number(id) } });
+	res.json({ success: true });
+});
+//#endregion
+//#region server/routes/timeTracking.ts
+var router$3 = (0, import_express.Router)();
+router$3.post("/", async (req, res) => {
+	const data = await prisma.timeLog.create({ data: req.body });
+	res.json(data);
+});
+router$3.get("/", async (req, res) => {
+	const data = await prisma.timeLog.findMany();
+	res.json(data);
+});
+router$3.put("/:id", async (req, res) => {
+	const { id } = req.params;
+	const data = await prisma.timeLog.update({
+		where: { id: Number(id) },
+		data: req.body
+	});
+	res.json(data);
+});
+router$3.delete("/:id", async (req, res) => {
+	const { id } = req.params;
+	await prisma.timeLog.delete({ where: { id: Number(id) } });
+	res.json({ success: true });
+});
+//#endregion
+//#region server/routes/journal.ts
+var router$2 = (0, import_express.Router)();
+router$2.post("/", async (req, res) => {
+	const data = await prisma.journalEntry.create({ data: req.body });
+	res.json(data);
+});
+router$2.get("/", async (req, res) => {
+	const data = await prisma.journalEntry.findMany({ orderBy: { date: "desc" } });
+	res.json(data);
+});
+router$2.put("/:id", async (req, res) => {
+	const id = Number(req.params.id);
+	const data = await prisma.journalEntry.update({
+		where: { id },
+		data: req.body
+	});
+	res.json(data);
+});
+router$2.delete("/:id", async (req, res) => {
+	const id = Number(req.params.id);
+	await prisma.journalEntry.delete({ where: { id } });
+	res.json({ success: true });
+});
+//#endregion
+//#region electron/workers/runWorker.ts
+function runAnalyticsWorker() {
+	return new Promise((resolve) => {
+		process.env.NODE_ENV === "development" ? path.default.resolve(__dirname, "analytics.worker.js") : path.default.resolve(__dirname, "analytics.worker.js");
+		const worker = new worker_threads.Worker(path.default.resolve(__dirname, "analytics.worker.js"));
+		worker.postMessage({ type: "ANALYTICS" });
+		worker.on("message", (data) => {
+			resolve(data);
+			worker.terminate();
+		});
+		worker.on("error", (error) => {
+			console.error("Worker thread error:", error);
+			resolve({ error: error.message });
+			worker.terminate();
+		});
+	});
+}
+function runSyncWorker() {
+	return new Promise((resolve) => {
+		const worker = new worker_threads.Worker(path.default.resolve(__dirname, "sync.worker.js"));
+		worker.postMessage({ type: "SYNC" });
+		worker.on("message", (data) => {
+			resolve(data);
+			worker.terminate();
+		});
+		worker.on("error", (error) => {
+			console.error("Worker thread error:", error);
+			resolve({ error: error.message });
+			worker.terminate();
+		});
+	});
+}
+function runReportWorker(payload) {
+	return new Promise((resolve) => {
+		const worker = new worker_threads.Worker(path.default.resolve(__dirname, "report.worker.js"));
+		worker.postMessage({
+			type: "REPORT",
+			payload
+		});
+		worker.on("message", (data) => {
+			resolve(data);
+			worker.terminate();
+		});
+		worker.on("error", (error) => {
+			console.error("Worker thread error:", error);
+			resolve({ error: error.message });
+			worker.terminate();
+		});
+	});
+}
+//#endregion
+//#region server/routes/reports.ts
+var router$1 = (0, import_express.Router)();
+router$1.post("/generate", async (req, res) => {
+	try {
+		const result = await runReportWorker(req.body);
+		res.json(result);
+	} catch (error) {
+		res.status(500).json({ error: "Failed to generate report" });
+	}
+});
+//#endregion
+//#region server/routes/analytics.ts
+var router = (0, import_express.Router)();
+router.get("/latest", async (req, res) => {
+	const data = await prisma.analyticsData.findFirst({ orderBy: { dateComputed: "desc" } });
+	res.json(data || {
+		financialScore: 0,
+		productivityScore: 0,
+		habitConsistencyScore: 0
+	});
 });
 //#endregion
 //#region server/app.ts
@@ -30742,15 +30939,20 @@ function createApp() {
 	app.get("/health", (_, res) => {
 		res.json({ status: "ok" });
 	});
-	app.use("/api/transactions", router$8);
-	app.use("/api/tasks", router$7);
-	app.use("/api/accounts", router$6);
-	app.use("/api/categories", router$5);
-	app.use("/api/budgets", router$4);
-	app.use("/api/investments", router$3);
-	app.use("/api/habits", router$2);
-	app.use("/api/notes", router$1);
-	app.use("/api/feature-usage", router);
+	app.use("/api/transactions", router$13);
+	app.use("/api/tasks", router$12);
+	app.use("/api/accounts", router$11);
+	app.use("/api/categories", router$10);
+	app.use("/api/budgets", router$9);
+	app.use("/api/investments", router$8);
+	app.use("/api/habits", router$7);
+	app.use("/api/notes", router$6);
+	app.use("/api/feature-usage", router$5);
+	app.use("/api/goals", router$4);
+	app.use("/api/time-tracking", router$3);
+	app.use("/api/journal", router$2);
+	app.use("/api/reports", router$1);
+	app.use("/api/analytics", router);
 	return app;
 }
 //#endregion
@@ -31988,41 +32190,8 @@ var require_node_cron = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.default = exports.nodeCron;
 }));
 //#endregion
-//#region electron/workers/runWorker.ts
-var import_node_cron = /* @__PURE__ */ __toESM(require_node_cron());
-function runAnalyticsWorker() {
-	return new Promise((resolve) => {
-		process.env.NODE_ENV === "development" ? path.default.resolve(__dirname, "analytics.worker.js") : path.default.resolve(__dirname, "analytics.worker.js");
-		const worker = new worker_threads.Worker(path.default.resolve(__dirname, "analytics.worker.js"));
-		worker.postMessage({ type: "ANALYTICS" });
-		worker.on("message", (data) => {
-			resolve(data);
-			worker.terminate();
-		});
-		worker.on("error", (error) => {
-			console.error("Worker thread error:", error);
-			resolve({ error: error.message });
-			worker.terminate();
-		});
-	});
-}
-function runSyncWorker() {
-	return new Promise((resolve) => {
-		const worker = new worker_threads.Worker(path.default.resolve(__dirname, "sync.worker.js"));
-		worker.postMessage({ type: "SYNC" });
-		worker.on("message", (data) => {
-			resolve(data);
-			worker.terminate();
-		});
-		worker.on("error", (error) => {
-			console.error("Worker thread error:", error);
-			resolve({ error: error.message });
-			worker.terminate();
-		});
-	});
-}
-//#endregion
 //#region server/cron.ts
+var import_node_cron = /* @__PURE__ */ __toESM(require_node_cron());
 function startCron() {
 	import_node_cron.schedule("0 9 * * *", async () => {
 		console.log("CRON: Running Daily job");

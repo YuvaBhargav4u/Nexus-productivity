@@ -11,6 +11,11 @@ import Investments from "./pages/Investments";
 import Habits from "./pages/Habits";
 import Notes from "./pages/Notes";
 import Settings from "./pages/Settings";
+import Goals from "./pages/Goals";
+import TimeTracking from "./pages/TimeTracking";
+import Journal from "./pages/Journal";
+import Reports from "./pages/Reports";
+import Analytics from "./pages/Analytics";
 
 function App() {
   return (
@@ -25,6 +30,11 @@ function App() {
           <Route path="investments" element={<Investments />} />
           <Route path="habits" element={<Habits />} />
           <Route path="notes" element={<Notes />} />
+          <Route path="goals" element={<Goals />} />
+          <Route path="time-tracking" element={<TimeTracking />} />
+          <Route path="journal" element={<Journal />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="analytics" element={<Analytics />} />
           <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>

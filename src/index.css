@@ -133,6 +133,7 @@ button.primary:hover {
 .app-container {
   display: flex;
   height: 100vh;
+  overflow: hidden;
 }
 
 .sidebar {
@@ -143,6 +144,7 @@ button.primary:hover {
   display: flex;
   flex-direction: column;
   padding: 1.5rem;
+  overflow-y: auto;
 }
 
 .sidebar .logo {
@@ -188,6 +190,19 @@ button.primary:hover {
   flex: 1;
   padding: 2rem;
   overflow-y: auto;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.sidebar::-webkit-scrollbar,
+.main-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.sidebar,
+.main-content {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
 
 /* Page Header */

@@ -10,6 +10,11 @@ import investments from "./routes/investments";
 import habits from "./routes/habits";
 import notes from "./routes/notes";
 import featureUsage from "./routes/featureUsage";
+import goals from "./routes/goals";
+import timeTracking from "./routes/timeTracking";
+import journal from "./routes/journal";
+import reports from "./routes/reports";
+import analytics from "./routes/analytics";
 
 export function createApp() {
   const app = express();
@@ -30,6 +35,11 @@ export function createApp() {
   app.use("/api/habits", habits);
   app.use("/api/notes", notes);
   app.use("/api/feature-usage", featureUsage);
+  app.use("/api/goals", goals);
+  app.use("/api/time-tracking", timeTracking);
+  app.use("/api/journal", journal);
+  app.use("/api/reports", reports);
+  app.use("/api/analytics", analytics);
 
   return app;
 }

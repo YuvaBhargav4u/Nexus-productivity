@@ -44,10 +44,12 @@ model Investment {
 }
 
 model Task {
-  id       Int    @id @default(autoincrement())
-  title    String
-  status   String
-  priority String @default("MEDIUM")
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  dueDate     DateTime?
+  status      String
+  priority    String    @default("MEDIUM")
 }
 
 model HabitTemplate {
@@ -78,4 +80,39 @@ model FeatureUsageLog {
   id        Int      @id @default(autoincrement())
   featureId String
   invokedAt DateTime
+}
+
+model Goal {
+  id            Int      @id @default(autoincrement())
+  title         String
+  type          String   
+  targetValue   Float?
+  currentValue  Float?   @default(0)
+  deadline      DateTime?
+  status        String   @default("ACTIVE") 
+}
+
+model TimeLog {
+  id          Int      @id @default(autoincrement())
+  taskId      Int?
+  description String
+  startTime   DateTime
+  endTime     DateTime?
+  duration    Int?     
+}
+
+model JournalEntry {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  content   String
+  mood      String?  
+  tags      String?
+}
+
+model AnalyticsData {
+  id                    Int      @id @default(autoincrement())
+  financialScore        Float
+  productivityScore     Float
+  habitConsistencyScore Float
+  dateComputed          DateTime @default(now())
 }
