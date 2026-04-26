@@ -44,6 +44,54 @@ export default defineConfig({
           },
         },
       },
+      {
+        entry: 'electron/workers/analytics.worker.ts',
+        vite: {
+          build: {
+            target: 'node20',
+            outDir: 'dist-electron',
+            rollupOptions: {
+              external: ['electron', '@prisma/client'],
+              output: {
+                format: 'cjs',
+                entryFileNames: '[name].js',
+              },
+            },
+          },
+        },
+      },
+      {
+        entry: 'electron/workers/report.worker.ts',
+        vite: {
+          build: {
+            target: 'node20',
+            outDir: 'dist-electron',
+            rollupOptions: {
+              external: ['electron', '@prisma/client'],
+              output: {
+                format: 'cjs',
+                entryFileNames: '[name].js',
+              },
+            },
+          },
+        },
+      },
+      {
+        entry: 'electron/workers/sync.worker.ts',
+        vite: {
+          build: {
+            target: 'node20',
+            outDir: 'dist-electron',
+            rollupOptions: {
+              external: ['electron', '@prisma/client'],
+              output: {
+                format: 'cjs',
+                entryFileNames: '[name].js',
+              },
+            },
+          },
+        },
+      },
     ]),
     renderer(),
   ],

@@ -68,12 +68,18 @@ export default function Reports() {
             <button onClick={exportReport} className="secondary"><Download size={18} style={{ marginRight: '0.5rem' }}/> Export JSON</button>
           </div>
 
-          <div className="glass-panel">
-            <h3 style={{ color: 'var(--text-secondary)' }}>Total Income</h3>
-            <p style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-success)' }}>
-              +${reportData.income?.toFixed(2) || "0.00"}
-            </p>
-          </div>
+          {reportData.error ? (
+            <div className="glass-panel" style={{ gridColumn: 'span 3', textAlign: 'center', color: 'var(--accent-danger)' }}>
+              <p>Error generating report: {reportData.error}</p>
+            </div>
+          ) : (
+            <>
+              <div className="glass-panel">
+                <h3 style={{ color: 'var(--text-secondary)' }}>Total Income</h3>
+                <p style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-success)' }}>
+                  +${reportData.income?.toFixed(2) || "0.00"}
+                </p>
+              </div>
           <div className="glass-panel">
             <h3 style={{ color: 'var(--text-secondary)' }}>Total Expenses</h3>
             <p style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-danger)' }}>
@@ -98,6 +104,8 @@ export default function Reports() {
               Report generated at: {new Date(reportData.generatedAt).toLocaleString()}
             </p>
           </div>
+          </>
+          )}
         </div>
       )}
     </div>

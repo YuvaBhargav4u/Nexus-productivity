@@ -30,7 +30,7 @@ export default function Analytics() {
       <div className="glass-panel" style={{ marginBottom: '2rem' }}>
         <p style={{ color: 'var(--text-secondary)' }}>
           These scores are computed weekly in the background. They represent your overall performance across all domains.
-          Last computed: {new Date(data.dateComputed).toLocaleString()}
+          Last computed: {data.dateComputed ? new Date(data.dateComputed).toLocaleString() : new Date().toLocaleString()}
         </p>
       </div>
 
